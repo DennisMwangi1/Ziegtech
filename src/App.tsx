@@ -1,0 +1,34 @@
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router'
+import { Layout } from '@/components/layout/Layout'
+import HomePage from '@/pages/HomePage'
+
+// Each inner page loads on demand
+const ServicesPage = lazy(() => import('@/pages/ServicesPage'))
+const CataloguePage = lazy(() => import('@/pages/CataloguePage'))
+const ProjectsPage = lazy(() => import('@/pages/ProjectsPage'))
+const QuotePage = lazy(() => import('@/pages/QuotePage'))
+const FaqPage = lazy(() => import('@/pages/FaqPage'))
+const ContactPage = lazy(() => import('@/pages/ContactPage'))
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<HomePage />} />
+            <Route path="services" element={<ServicesPage />} />
+            <Route path="catalogue" element={<CataloguePage />} />
+            <Route path="projects" element={<ProjectsPage />} />
+            <Route path="quote" element={<QuotePage />} />
+            <Route path="faq" element={<FaqPage />} />
+            <Route path="contact" element={<ContactPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  )
+}

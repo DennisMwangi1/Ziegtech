@@ -1,0 +1,149 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/inter-tight";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Brand palette from the "Sky" design, plus shadcn's semantic tokens */
+@theme inline {
+  --font-sans: 'Inter Variable', Inter, sans-serif;
+  --font-heading: 'Inter Tight Variable', 'Inter Tight', sans-serif;
+
+  --color-ink: #0e1e2b;
+  --color-ink-2: #4f6272;
+  --color-mute: #8a9aa8;
+  --color-sky: #2a8fd0;
+  --color-sky-deep: #16679e;
+  --color-sky-dark: #1b6fa8;
+  --color-sky-soft: #cfe6f6;
+  --color-sky-mist: #d9ecf8;
+  --color-sky-pale: #e3f1fa;
+  --color-sky-peek: #8cc4e8;
+  --color-tile: #f3f7fa;
+  --color-line: #e3e9ee;
+  --color-field: #d5dee5;
+  --color-amber: #f5a524;
+  --color-wa: #25d366;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --animate-fade-in: fade-in 0.45s ease;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #0e1e2b;
+  --card: #f3f7fa;
+  --card-foreground: #0e1e2b;
+  --popover: #ffffff;
+  --popover-foreground: #0e1e2b;
+  --primary: #0e1e2b;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f7fa;
+  --secondary-foreground: #0e1e2b;
+  --muted: #f3f7fa;
+  --muted-foreground: #4f6272;
+  --accent: #f3f7fa;
+  --accent-foreground: #0e1e2b;
+  --destructive: #b3261e;
+  --border: #e3e9ee;
+  --input: #d5dee5;
+  --ring: #2a8fd0;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Every clickable thing shows the hand cursor */
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-amber);
+    outline-offset: 3px;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+@layer utilities {
+  .font-heading {
+    letter-spacing: -0.035em;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[13px] text-ink-2;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply size-[7px] rounded-full bg-sky;
+  }
+  .eyebrow-light {
+    @apply text-white;
+  }
+  .eyebrow-light::before {
+    @apply bg-white;
+  }
+  .glass {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
