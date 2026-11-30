@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { AndishiProvider } from '@andishi/runtime/react'
+import { site } from '@/config/site'
 import { Layout } from '@/components/layout/Layout'
 import HomePage from '@/pages/HomePage'
 
@@ -14,6 +16,11 @@ const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
 export default function App() {
   return (
+    // `edit` turns on Andishi's visual-editing bridge. It only starts inside the studio's frame.
+    <AndishiProvider
+      config={{ apiUrl: site.andishi.api.replace(/\/site\/v1\/?$/, ''), siteKey: site.andishi.publishableKey }}
+      edit={{ studioOrigin: site.andishi.studioOrigin }}
+    >
     <BrowserRouter>
       <Suspense fallback={<div className="min-h-screen" />}>
         <Routes>
@@ -30,5 +37,6 @@ export default function App() {
         </Routes>
       </Suspense>
     </BrowserRouter>
+    </AndishiProvider>
   )
 }

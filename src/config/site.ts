@@ -44,6 +44,7 @@ export const site = {
   andishi: {
     api: 'https://api.andishi.site/site/v1',
     publishableKey: 'pk_live_dcb2f1a2e273a99623ef5b542582cfd7',
+    studioOrigin: 'https://andishi.site',
   },
 
   // Footer credits

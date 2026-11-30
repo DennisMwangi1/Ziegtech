@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
 import { img, srcSet } from '@/lib/images'
+import { Img, T } from '@/components/editable'
 import { Button } from '@/components/ui/button'
 import { WhatsAppIcon } from '@/components/icons'
 import { site, whatsappUrl } from '@/config/site'
@@ -35,16 +36,16 @@ export function SplitHead({ eyebrow, lead, muted, note }: { eyebrow: string; lea
   )
 }
 
-/** Hero for inner pages: photo, page title, short intro */
+/** Hero for inner pages: photo, page title, short intro. Editable in Andishi (section "hero"). */
 export function PageHero({ photo, eyebrow, title, lead }: { photo: string; eyebrow: string; title: string; lead: string }) {
   return (
     <section className="relative isolate flex min-h-[380px] flex-col overflow-hidden rounded-[22px] bg-sky pt-[76px] text-white md:min-h-[440px] md:rounded-[28px] md:pt-[90px]">
-      <img src={img(photo)} srcSet={srcSet(photo)} sizes="100vw" alt="" className="absolute inset-0 -z-20 size-full object-cover" fetchPriority="high" />
+      <Img section="hero" field="photo" fallbackSrc={img(photo)} fallbackAlt="" sizes="100vw" priority className="absolute inset-0 -z-20 size-full object-cover" />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(42,143,208,.78)_0%,rgba(42,143,208,.45)_45%,rgba(14,30,43,.35)_100%)]" />
       <div className="mt-auto max-w-[820px] px-4 pt-6 pb-7 md:px-8 md:pt-10 md:pb-11">
-        <Eyebrow light>{eyebrow}</Eyebrow>
-        <h1 className="mt-[18px] font-heading text-[clamp(52px,8.5vw,124px)] leading-[.9] font-semibold tracking-[-0.06em]">{title}</h1>
-        <p className="mt-[18px] max-w-[540px] text-base leading-relaxed text-sky-pale">{lead}</p>
+        <Eyebrow light><T section="hero" field="eyebrow" fallback={eyebrow} /></Eyebrow>
+        <T as="h1" section="hero" field="title" fallback={title} className="mt-[18px] block font-heading text-[clamp(52px,8.5vw,124px)] leading-[.9] font-semibold tracking-[-0.06em]" />
+        <T as="p" section="hero" field="lead" fallback={lead} className="mt-[18px] max-w-[540px] text-base leading-relaxed text-sky-pale" />
       </div>
     </section>
   )

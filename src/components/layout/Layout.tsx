@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { WhatsAppIcon } from '@/components/icons'
+import { EditablePage } from '@/components/editable'
 import { whatsappUrl } from '@/config/site'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
@@ -18,12 +19,15 @@ function ScrollToTop() {
 }
 
 export function Layout() {
+  const { pathname } = useLocation()
   return (
     <div className="overflow-x-clip px-2.5 pt-2.5 md:px-4 md:pt-4">
       <ScrollToTop />
       <SiteHeader />
       <main>
-        <Outlet />
+        <EditablePage key={pathname} path={pathname}>
+          <Outlet />
+        </EditablePage>
       </main>
       <SiteFooter />
       <a
