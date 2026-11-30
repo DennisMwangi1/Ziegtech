@@ -16,20 +16,38 @@ const fmt = (n: number) => Math.round(n).toLocaleString('en-KE')
 function Hero() {
   return (
     <section className="relative isolate flex min-h-[640px] flex-col overflow-hidden rounded-[22px] bg-sky pt-[76px] text-white md:min-h-[760px] md:rounded-[28px] md:pt-[90px]">
-      <img src={img('panel-sky')} srcSet={srcSet('panel-sky')} sizes="100vw" alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
+      <video
+        autoPlay
+        muted
+        loop
+        playsInline
+        poster={img("panel-sky")}
+        className="absolute inset-0 -z-20 size-full object-cover"
+      >
+        <source src="hero.mp4" type="video/mp4" />
+      </video>{""}
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(42,143,208,.78)_0%,rgba(42,143,208,.45)_45%,rgba(14,30,43,.35)_100%)]" />
-      <h1 className="mt-14 text-center font-heading text-[21vw] leading-[.85] font-semibold tracking-[-0.07em] md:mt-10 md:text-[17.5vw]">Ziegtech</h1>
+      <h1 className="mt-14 text-center font-heading text-[21vw] leading-[.85] font-semibold tracking-[-0.07em] md:mt-10 md:text-[17.5vw]">
+        Ziegtech
+      </h1>
       <div className="mt-auto flex flex-wrap items-end justify-between gap-6 p-4 md:p-8">
-        <Link to="/projects" className="glass flex items-center gap-3 rounded-full bg-ink/35 py-2.5 pr-4 pl-2.5 text-sm text-white hover:bg-ink/50">
+        <Link
+          to="/projects"
+          className="glass flex items-center gap-3 rounded-full bg-ink/35 py-2.5 pr-4 pl-2.5 text-sm text-white hover:bg-ink/50"
+        >
           <span className="inline-flex size-10 items-center justify-center rounded-full bg-white text-sky-deep">
             <PlayIcon className="size-4 fill-current" />
           </span>
           See our latest installs
         </Link>
         <div className="glass w-full rounded-[18px] bg-ink/35 p-5 md:max-w-[340px]">
-          <p className="mb-2 text-[11px] font-semibold tracking-[.14em] text-amber uppercase">{site.tagline}</p>
+          <p className="mb-2 text-[11px] font-semibold tracking-[.14em] text-amber uppercase">
+            {site.tagline}
+          </p>
           <p className="text-[15px] leading-relaxed">
-            Electrical design, solar installations, battery storage and electrical works for homes, businesses and institutions across {site.serviceArea}.
+            Electrical design, solar installations, battery storage and
+            electrical works for homes, businesses and institutions across{" "}
+            {site.serviceArea}.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button asChild variant="white" size="pill">
@@ -42,7 +60,7 @@ function Hero() {
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 function Estimator() {
