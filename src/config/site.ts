@@ -45,6 +45,8 @@ export const site = {
     api: 'https://api.andishi.site/site/v1',
     publishableKey: 'pk_live_dcb2f1a2e273a99623ef5b542582cfd7',
     studioOrigin: 'https://andishi.site',
+    // Collection slugs (Andishi Studio → Content → Collections). See README for the fields.
+    collections: { services: 'services', projects: 'projects', packages: 'packages', faqs: 'faqs' },
   },
 
   // Footer credits

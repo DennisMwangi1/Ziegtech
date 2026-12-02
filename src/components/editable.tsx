@@ -11,7 +11,10 @@ type TextTag = ComponentProps<typeof Text>['as']
  * (the text in this codebase) until the team writes their own copy in the studio.
  *
  * Section and field names must be lowercase snake_case: ^[a-z][a-z0-9_]{0,39}$.
- * `shared` copy (the closing banner) lives on "/" and is read by every page.
+ * `shared` copy lives on "/" and is read by every page: the closing banner, the
+ * areas section, and every service, package, project, FAQ and quote step (one
+ * section each, e.g. service_solar_installation, project_2, faq_3), so the team
+ * edits a service once and it changes everywhere it appears.
  */
 
 const PagePath = createContext('/')
@@ -44,10 +47,11 @@ type ImgProps = {
   className?: string
   priority?: boolean
   sizes?: string
+  shared?: boolean
 }
 
-/** Editable photo */
-export function Img(props: ImgProps) {
+/** Editable photo. The team picks a replacement from the Andishi media library. */
+export function Img({ shared, ...props }: ImgProps) {
   const path = useContext(PagePath)
-  return <Image {...props} path={path} />
+  return <Image {...props} path={shared ? '/' : path} />
 }

@@ -4,12 +4,14 @@ import { ArrowDownIcon, ArrowRightIcon, PlayIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { img } from '@/lib/images'
 import { site } from '@/config/site'
-import { benefits, services } from '@/content'
+import { benefits } from '@/content'
+import { useServices } from '@/lib/collections'
 import { Seo } from '@/components/Seo'
 import { Blueprint } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
-import { AreasSection, CaptionedPhoto, Container, CtaBand, Eyebrow, Heading } from '@/components/sections/shared'
+import { AreasSection, CaptionedPhoto, Container, CtaBand, SectionHead } from '@/components/sections/shared'
+import { Img, T } from '@/components/editable'
 
 const fmt = (n: number) => Math.round(n).toLocaleString('en-KE')
 
@@ -27,9 +29,7 @@ function Hero() {
         <source src="hero.mp4" type="video/mp4" />
       </video>{""}
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(42,143,208,.78)_0%,rgba(42,143,208,.45)_45%,rgba(14,30,43,.35)_100%)]" />
-      <h1 className="mt-14 text-center font-heading text-[21vw] leading-[.85] font-semibold tracking-[-0.07em] md:mt-10 md:text-[17.5vw]">
-        Ziegtech
-      </h1>
+      <T as="h1" section="hero" field="title" fallback="Ziegtech" className="mt-14 block text-center font-heading text-[21vw] leading-[.85] font-semibold tracking-[-0.07em] md:mt-10 md:text-[17.5vw]" />
       <div className="mt-auto flex flex-wrap items-end justify-between gap-6 p-4 md:p-8">
         <Link
           to="/projects"
@@ -38,17 +38,17 @@ function Hero() {
           <span className="inline-flex size-10 items-center justify-center rounded-full bg-white text-sky-deep">
             <PlayIcon className="size-4 fill-current" />
           </span>
-          See our latest installs
+          <T section="hero" field="projects_link" fallback="See our latest installs" />
         </Link>
         <div className="glass w-full rounded-[18px] bg-ink/35 p-5 md:max-w-[340px]">
-          <p className="mb-2 text-[11px] font-semibold tracking-[.14em] text-amber uppercase">
-            {site.tagline}
-          </p>
-          <p className="text-[15px] leading-relaxed">
-            Electrical design, solar installations, battery storage and
-            electrical works for homes, businesses and institutions across{" "}
-            {site.serviceArea}.
-          </p>
+          <T as="p" section="hero" field="tagline" fallback={site.tagline} className="mb-2 text-[11px] font-semibold tracking-[.14em] text-amber uppercase" />
+          <T
+            as="p"
+            section="hero"
+            field="intro"
+            fallback={`Electrical design, solar installations, battery storage and electrical works for homes, businesses and institutions across ${site.serviceArea}.`}
+            className="text-[15px] leading-relaxed"
+          />
           <div className="mt-4 flex flex-wrap gap-2">
             <Button asChild variant="white" size="pill">
               <Link to="/quote">Get a quote ↗</Link>
@@ -77,9 +77,13 @@ function Estimator() {
       </label>
       <Slider id="bill" min={2000} max={100000} step={1000} value={[bill]} onValueChange={(v) => setBill(v[0])} aria-label="Monthly electricity bill in KES" className="my-1" />
       <div className="font-heading text-[42px] font-semibold md:text-[52px]">KES {fmt((bill * pct) / 100)}</div>
-      <p className="text-[13px] leading-normal text-ink-2">
-        A rough guide, assuming solar covers about {pct}% of your bill. Every site is different. Your quote gives you the real figure.
-      </p>
+      <T
+        as="p"
+        section="estimator"
+        field="note"
+        fallback={`A rough guide, assuming solar covers about ${pct}% of your bill. Every site is different. Your quote gives you the real figure.`}
+        className="text-[13px] leading-normal text-ink-2"
+      />
       <Button asChild size="pill">
         <Link to="/quote">Get an exact figure</Link>
       </Button>
@@ -91,15 +95,14 @@ function Benefits() {
   return (
     <section className="pt-20 text-center md:pt-[120px]">
       <Container>
-        <Eyebrow>Why go solar with us</Eyebrow>
-        <Heading lead="Lower bills, steady power," muted="one trusted contractor." />
+        <SectionHead section="benefits" eyebrow="Why go solar with us" lead="Lower bills, steady power," muted="one trusted contractor." />
         <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[18px] text-left">
-          {benefits.map((b) => (
+          {benefits.map((b, i) => (
             <article key={b.title}>
-              <div className="border-b border-line pb-3 text-[15px] font-semibold">{b.title}</div>
+              <T as="div" section={`benefit_${i + 1}`} field="title" fallback={b.title} className="border-b border-line pb-3 text-[15px] font-semibold" />
               <div className="group relative isolate mt-3.5 flex h-[300px] items-end overflow-hidden rounded-[22px] bg-sky p-[18px] text-white">
-                <img loading="lazy" src={img(b.photo, 800)} alt={b.alt} className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
-                <p className="glass rounded-xl bg-ink/45 px-3.5 py-3 text-sm leading-normal">{b.body}</p>
+                <Img section={`benefit_${i + 1}`} field="photo" fallbackSrc={img(b.photo, 800)} fallbackAlt={b.alt} sizes="(max-width:768px) 100vw, 33vw" className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                <T as="p" section={`benefit_${i + 1}`} field="body" fallback={b.body} className="glass rounded-xl bg-ink/45 px-3.5 py-3 text-sm leading-normal" />
               </div>
             </article>
           ))}
@@ -110,20 +113,20 @@ function Benefits() {
 }
 
 function ServicesTabs() {
+  const services = useServices()
   const [on, setOn] = useState(1)
-  const s = services[on]
+  const s = services[Math.min(on, services.length - 1)]
   return (
     <section id="services" className="pt-20 md:pt-[120px]">
       <Container>
-        <Eyebrow>What we do</Eyebrow>
-        <Heading lead="From drawings" muted="to switch-on." />
+        <SectionHead section="services" eyebrow="What we do" lead="From drawings" muted="to switch-on." />
         <div className="mt-10 flex flex-wrap items-stretch gap-10">
           <div className="relative min-h-[280px] flex-[1_1_100%] overflow-hidden rounded-[22px] bg-sky md:min-h-[420px] md:flex-[1_1_440px]" aria-live="polite">
-            {s.photo ? <CaptionedPhoto key={s.slug} photo={s.photo} alt={s.alt} caption={s.name} /> : <Blueprint />}
+            {s.image ? <CaptionedPhoto key={s.slug} src={s.image} alt={s.alt} caption={s.name} /> : <Blueprint />}
           </div>
           <div className="flex min-w-0 flex-[1_1_400px] flex-col">
             {services.map((x, i) => {
-              const active = i === on
+              const active = x === s
               return (
                 <div key={x.slug} className="border-b border-line">
                   <button
@@ -167,8 +170,7 @@ function Testimonials() {
   return (
     <section className="pt-20 md:pt-[120px]">
       <Container>
-        <Eyebrow>Testimonials</Eyebrow>
-        <Heading lead="Trusted by clients" muted={`across ${site.serviceArea}.`} />
+        <SectionHead section="testimonials" eyebrow="Testimonials" lead="Trusted by clients" muted={`across ${site.serviceArea}.`} />
         <div className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[18px]">
           {site.testimonials.map((t) => (
             <figure key={t.name + t.quote} className="flex min-h-[220px] flex-col gap-7 rounded-[22px] bg-tile p-[26px]">
@@ -200,8 +202,7 @@ export default function HomePage() {
         <Container className="flex flex-wrap items-center gap-9 md:gap-14">
           <Estimator />
           <div className="min-w-0 flex-[1_1_480px]">
-            <Eyebrow>About us</Eyebrow>
-            <Heading lead="We design and build electrical and solar systems that cut costs, keep the power on" muted="and are documented for the long run." />
+            <SectionHead section="about" eyebrow="About us" lead="We design and build electrical and solar systems that cut costs, keep the power on" muted="and are documented for the long run." />
           </div>
         </Container>
       </section>

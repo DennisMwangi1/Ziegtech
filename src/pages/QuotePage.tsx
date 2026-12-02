@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils'
 import { useBasket } from '@/lib/basket'
 import { requestQuote, type QuoteForm } from '@/lib/andishi'
 import { joinList, site, whatsappUrl } from '@/config/site'
-import { contactPreferences, packages, propertyTypes, quoteSteps, services } from '@/content'
+import { contactPreferences, propertyTypes, quoteSteps } from '@/content'
+import { usePackages, useServices } from '@/lib/collections'
 import { Seo } from '@/components/Seo'
 import { WhatsAppIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
@@ -14,6 +15,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { Band, Container, PageHero, SplitHead } from '@/components/sections/shared'
+import { T } from '@/components/editable'
 
 type Status = { kind: 'idle' } | { kind: 'ok' | 'err' | 'warn'; body: ReactNode }
 
@@ -46,6 +48,7 @@ function Steps() {
     <section className="pt-16 md:pt-24">
       <Container>
         <SplitHead
+          section="how_it_works"
           eyebrow="How quoting works"
           lead="A quote built"
           muted="for your site."
@@ -55,8 +58,8 @@ function Steps() {
           {quoteSteps.map((s, i) => (
             <li key={s.title} className="flex flex-col gap-2.5 rounded-[22px] bg-tile p-[26px] sm:min-h-[220px]">
               <span className="mb-auto self-start rounded-full bg-white px-2.5 py-1 text-[13px] font-semibold text-sky-deep">{String(i + 1).padStart(2, '0')}</span>
-              <b className="font-heading text-xl font-medium tracking-[-0.02em]">{s.title}</b>
-              <span className="text-sm leading-relaxed text-ink-2">{s.body}</span>
+              <T as="strong" shared section={`step_${i + 1}`} field="title" fallback={s.title} className="font-heading text-xl font-medium tracking-[-0.02em]" />
+              <T as="span" shared section={`step_${i + 1}`} field="body" fallback={s.body} className="text-sm leading-relaxed text-ink-2" />
             </li>
           ))}
         </ol>
@@ -68,17 +71,22 @@ function Steps() {
 function QuoteFormSection() {
   const [params] = useSearchParams()
   const { basket, clear } = useBasket()
+  const services = useServices()
+  const packages = usePackages()
 
   // Preselect from ?service=… or the first package in the basket (first render only)
   const [initialService] = useState(() => {
     const wanted = params.get('service')
-    if (wanted && services.some((s) => s.name === wanted)) return wanted
+    if (wanted && wanted.length <= 100) return wanted
     const fromBasket = packages.find((p) => basket.includes(p.name))
-    return fromBasket?.service ?? services[1].name
+    return fromBasket?.service || 'Solar installation'
   })
 
   const empty = { name: '', phone: '', email: '', location: '', service: initialService, propertyType: propertyTypes[0], details: '', contactPreference: contactPreferences[0] }
   const [form, setForm] = useState(empty)
+  // Services from Andishi, plus the chosen one if a link named a service not in the list
+  const names = services.map((s) => s.name)
+  const serviceOptions = form.service && form.service !== 'Not sure yet' && !names.includes(form.service) ? [form.service, ...names] : names
   const [invalid, setInvalid] = useState<string[]>([])
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
   const [sending, setSending] = useState(false)
@@ -190,9 +198,9 @@ function QuoteFormSection() {
       <Container className="flex flex-wrap items-center gap-12">
         <div className="flex-[1_1_380px]">
           <h2 className="font-heading text-[clamp(32px,3.8vw,50px)] leading-[1.08] font-medium">
-            Switch on with Ziegtech.{' '}
+            <T section="form" field="title" fallback="Switch on with Ziegtech." />{' '}
             <span className="text-sky-soft">
-              Tell us about your site and we&apos;ll send you a quote{site.responseTime && ` within ${site.responseTime}`}.
+              <T section="form" field="title_muted" fallback={`Tell us about your site and we'll send you a quote${site.responseTime ? ` within ${site.responseTime}` : ''}.`} />
             </span>
           </h2>
           {site.serviceAreas.length > 0 && (
@@ -218,9 +226,9 @@ function QuoteFormSection() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {services.map((s) => (
-                  <SelectItem key={s.slug} value={s.name}>
-                    {s.name}
+                {serviceOptions.map((name) => (
+                  <SelectItem key={name} value={name}>
+                    {name}
                   </SelectItem>
                 ))}
                 <SelectItem value="Not sure yet">Not sure yet</SelectItem>

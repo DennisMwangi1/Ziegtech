@@ -1,16 +1,16 @@
 import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
-import { img } from '@/lib/images'
 import { useBasket } from '@/lib/basket'
 import { whatsappUrl } from '@/config/site'
-import { packages } from '@/content'
+import { usePackages } from '@/lib/collections'
 import { Seo } from '@/components/Seo'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Band, Container, Eyebrow, Heading, PageHero, Ticks } from '@/components/sections/shared'
+import { Band, Container, PageHero, SectionHead, Ticks } from '@/components/sections/shared'
 
 export default function CataloguePage() {
   const { basket, toggle } = useBasket()
+  const packages = usePackages()
   return (
     <>
       <Seo title="Catalogue — Ziegtech Automations" description="Solar packages for homes, businesses and institutions, and solar hot water, each priced for your site." />
@@ -18,24 +18,23 @@ export default function CataloguePage() {
 
       <Band id="catalogue" className="mt-16 md:mt-24">
         <Container className="text-center">
-          <Eyebrow light>Catalogue</Eyebrow>
-          <Heading light lead="Pick a package," muted="we'll tailor it to your site." />
+          <SectionHead light section="packages" eyebrow="Catalogue" lead="Pick a package," muted="we'll tailor it to your site." />
           <div className="mt-[52px] grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-center gap-[18px] text-left">
             {packages.map((p) => {
               const added = basket.includes(p.name)
               return (
                 <article
-                  key={p.name}
+                  key={p.id}
                   className={cn('flex flex-col rounded-3xl bg-white p-[26px] text-ink', p.featured && 'px-7 py-[34px] shadow-[0_24px_60px_rgba(14,30,43,0.25)]')}
                 >
                   <div className="-mx-2 -mt-2 mb-[18px] h-[170px] overflow-hidden rounded-2xl">
-                    <img loading="lazy" src={img(p.photo, 800)} alt="" className="size-full object-cover" />
+                    <img loading="lazy" src={p.image} alt="" className="size-full object-cover" />
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[17px] font-semibold">{p.name}</span>
-                    {p.featured && <Badge className="rounded-full bg-ink px-2.5 py-1 text-xs whitespace-nowrap text-white">Most flexible</Badge>}
+                    {p.badge && <Badge className="rounded-full bg-ink px-2.5 py-1 text-xs whitespace-nowrap text-white">{p.badge}</Badge>}
                   </div>
-                  <p className="mt-2.5 text-sm leading-normal text-ink-2">{p.for}</p>
+                  {p.description && <p className="mt-2.5 text-sm leading-normal text-ink-2">{p.description}</p>}
                   <div className="mt-[18px] font-heading text-[26px] font-semibold">
                     Custom quote
                     <span className="mt-1 block font-sans text-sm font-normal tracking-normal text-ink-2">Priced for your site after a quick assessment</span>

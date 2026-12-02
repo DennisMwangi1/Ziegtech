@@ -6,9 +6,10 @@ import { prettyWhatsapp, site, whatsappUrl } from '@/config/site'
 import { Seo } from '@/components/Seo'
 import { WhatsAppIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
-import { AreaChips, Container, Eyebrow, Heading, PageHero } from '@/components/sections/shared'
+import { AreaChips, Container, PageHero, SectionHead } from '@/components/sections/shared'
+import { T } from '@/components/editable'
 
-function ContactCard({ href, external, icon, label, value, note, primary }: { href: string; external?: boolean; icon: ReactNode; label: string; value: string; note: string; primary?: boolean }) {
+function ContactCard({ id, href, external, icon, label, value, note, primary }: { id: string; href: string; external?: boolean; icon: ReactNode; label: string; value: string; note: string; primary?: boolean }) {
   return (
     <a
       href={href}
@@ -21,7 +22,7 @@ function ContactCard({ href, external, icon, label, value, note, primary }: { hr
       <span className={cn('mb-auto inline-flex size-11 items-center justify-center rounded-full bg-white', primary ? 'text-[#128C7E]' : 'text-sky-deep')}>{icon}</span>
       <span className={cn('mt-7 text-[13px]', primary ? 'text-white/85' : 'text-ink-2')}>{label}</span>
       <span className="font-heading text-[21px] leading-tight font-medium tracking-[-0.02em] [overflow-wrap:anywhere]">{value}</span>
-      <span className={cn('text-[13px] leading-normal', primary ? 'text-white/85' : 'text-ink-2')}>{note}</span>
+      <T as="span" section={`card_${id}`} field="note" fallback={note} className={cn('text-[13px] leading-normal', primary ? 'text-white/85' : 'text-ink-2')} />
     </a>
   )
 }
@@ -39,6 +40,7 @@ export default function ContactPage() {
         <Container className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-[18px]">
           {site.whatsapp && (
             <ContactCard
+              id="whatsapp"
               primary
               external
               href={whatsappUrl("Hi Ziegtech, I'd like to talk to you about a project.")}
@@ -49,10 +51,11 @@ export default function ContactPage() {
             />
           )}
           {site.phone && (
-            <ContactCard href={`tel:${site.phone.replace(/\s/g, '')}`} icon={<PhoneIcon className="size-[22px]" />} label="Call us" value={site.phone} note="Talk to our team directly." />
+            <ContactCard id="phone" href={`tel:${site.phone.replace(/\s/g, '')}`} icon={<PhoneIcon className="size-[22px]" />} label="Call us" value={site.phone} note="Talk to our team directly." />
           )}
           {site.email && (
             <ContactCard
+              id="email"
               href={`mailto:${site.email}`}
               icon={<MailIcon className="size-[22px]" />}
               label={site.emailLabel ? `Email · ${site.emailLabel}` : 'Email'}
@@ -61,7 +64,7 @@ export default function ContactPage() {
             />
           )}
           {site.address && (
-            <ContactCard external href={site.mapsUrl} icon={<MapPinIcon className="size-[22px]" />} label="Visit our office" value={site.address} note="Open in Google Maps →" />
+            <ContactCard id="office" external href={site.mapsUrl} icon={<MapPinIcon className="size-[22px]" />} label="Visit our office" value={site.address} note="Open in Google Maps →" />
           )}
         </Container>
       </section>
@@ -69,8 +72,7 @@ export default function ContactPage() {
       <section className="pt-20 md:pt-[120px]">
         <Container className="flex flex-wrap items-stretch gap-12">
           <div className="flex-[1_1_380px]">
-            <Eyebrow>Where we work</Eyebrow>
-            <Heading lead="Based in Nairobi," muted={`working across ${site.serviceAreas.length} counties.`} />
+            <SectionHead shared section="areas" eyebrow="Where we work" lead="Based in Nairobi," muted={`working across ${site.serviceAreas.length} counties.`} />
             <AreaChips />
             <p className="mt-5 mb-6 text-sm leading-relaxed text-ink-2">
               Not sure if we cover your area?{' '}
