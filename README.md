@@ -1,4 +1,4 @@
-# Ziegtech Automations — website
+# Ziegtech Automations-website
 
 React + Vite + TypeScript, styled with Tailwind CSS v4 and shadcn/ui. Quote requests go from the visitor's browser straight to Andishi.
 
@@ -72,7 +72,7 @@ Services, projects, packages and FAQs are lists the team adds to, reorders and r
 Andishi Studio → **Content → Collections**. Create four collections with these
 slugs and fields (only published entries show on the site):
 
-**`services`** — the Services page, the home page tabs and the quote form's service list
+**`services`**-the Services page, the home page tabs and the quote form's service list
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ slugs and fields (only published entries show on the site):
 | `order` | Number | 1, 2, 3… Lowest first |
 | `slug` | Text | Optional, e.g. `solar-installation`. Made from the name if empty |
 
-**`projects`** — the Projects page strip and gallery
+**`projects`**-the Projects page strip and gallery
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ slugs and fields (only published entries show on the site):
 | `photo_alt` | Text | |
 | `order` | Number | |
 
-**`packages`** — the Catalogue page cards
+**`packages`**-the Catalogue page cards
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ slugs and fields (only published entries show on the site):
 | `service` | Text | A service `name`; preselected on the quote form when this package is in the basket |
 | `order` | Number | |
 
-**`faqs`** — the FAQ page
+**`faqs`**-the FAQ page
 
 | Field | Type | Notes |
 | --- | --- | --- |
