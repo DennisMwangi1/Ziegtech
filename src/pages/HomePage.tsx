@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useSpring, useTransform } from "motion/react";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion";
+import { ease } from "@/lib/motion";
 import { Link } from "react-router";
 import { ArrowDownIcon, ArrowRightIcon, PlayIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,26 +27,42 @@ const fmt = (n: number) => Math.round(n).toLocaleString("en-KE");
 function Hero() {
   return (
     <section className="relative isolate flex min-h-[640px] flex-col overflow-hidden rounded-[22px] bg-sky pt-[76px] text-white md:min-h-[760px] md:rounded-[28px] md:pt-[90px]">
-      <video
+      <motion.video
         autoPlay
         muted
         loop
         playsInline
         poster={img("panel-sky")}
+        initial={{ scale: 1.15 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 2.2, ease }}
         className="absolute inset-0 -z-20 size-full object-cover"
       >
         <source src="hero.mp4" type="video/mp4" />
-      </video>
+      </motion.video>
       {""}
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(42,143,208,.78)_0%,rgba(42,143,208,.45)_45%,rgba(14,30,43,.35)_100%)]" />
-      <T
-        as="h1"
-        section="hero"
-        field="title"
-        fallback="Ziegtech"
-        className="mt-14 block text-center font-heading text-[21vw] leading-[.85] font-semibold tracking-[-0.07em] md:mt-10 md:text-[17.5vw]"
-      />
+      <div className="mt-14 overflow-hidden pb-[0.06em] md:mt-10">
+        <motion.div
+          initial={{ y: "100%", opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 1.2, ease, delay: 0.15 }}
+        >
+          <T
+            as="h1"
+            section="hero"
+            field="title"
+            fallback="Ziegtech"
+            className="block text-center font-heading text-[21vw] leading-[.85] font-semibold tracking-[-0.07em] md:text-[17.5vw]"
+          />
+        </motion.div>
+      </div>
       <div className="mt-auto flex flex-wrap items-end justify-between gap-6 p-4 md:p-8">
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.9, ease, delay: 0.7 }}
+        >
         <Link
           to="/projects"
           className="glass flex items-center gap-3 rounded-full bg-ink/35 py-2.5 pr-4 pl-2.5 text-sm text-white hover:bg-ink/50"
@@ -57,7 +76,13 @@ function Hero() {
             fallback="See our latest installs"
           />
         </Link>
-        <div className="glass w-full rounded-[18px] bg-ink/35 p-5 md:max-w-[340px]">
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease, delay: 0.55 }}
+          className="glass w-full rounded-[18px] bg-ink/35 p-5 md:max-w-[340px]"
+        >
           <T
             as="p"
             section="hero"
@@ -80,17 +105,27 @@ function Hero() {
               <Link to="/catalogue">Catalogue</Link>
             </Button>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
+}
+
+/** A number that rolls to its new value */
+function Count({ value }: { value: number }) {
+  const spring = useSpring(value, { stiffness: 140, damping: 22 });
+  const text = useTransform(spring, (v) => fmt(v));
+  useEffect(() => {
+    spring.set(value);
+  }, [spring, value]);
+  return <motion.span>{text}</motion.span>;
 }
 
 function Estimator() {
   const [bill, setBill] = useState(15000);
   const pct = site.savingsPercent;
   return (
-    <div className="flex flex-[0_1_360px] flex-col gap-3.5 rounded-[22px] bg-tile p-[26px]">
+    <Reveal x={-40} y={0} className="flex flex-[0_1_360px] flex-col gap-3.5 rounded-[22px] bg-tile p-[26px]">
       <div className="flex justify-between text-sm font-semibold">
         <span>Savings estimator</span>
         <span className="font-normal text-mute">per month</span>
@@ -109,7 +144,7 @@ function Estimator() {
         className="my-1"
       />
       <div className="font-heading text-[42px] font-semibold md:text-[52px]">
-        KES {fmt((bill * pct) / 100)}
+        KES <Count value={(bill * pct) / 100} />
       </div>
       <T
         as="p"
@@ -121,7 +156,7 @@ function Estimator() {
       <Button asChild size="pill">
         <Link to="/quote">Get an exact figure</Link>
       </Button>
-    </div>
+    </Reveal>
   );
 }
 
@@ -135,9 +170,9 @@ function Benefits() {
           lead="Lower bills, steady power,"
           muted="one trusted contractor."
         />
-        <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[18px] text-left">
+        <Stagger gap={0.14} className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[18px] text-left">
           {benefits.map((b, i) => (
-            <article key={b.title}>
+            <StaggerItem as="article" key={b.title}>
               <T
                 as="div"
                 section={`benefit_${i + 1}`}
@@ -162,9 +197,9 @@ function Benefits() {
                   className="glass rounded-xl bg-ink/45 px-3.5 py-3 text-sm leading-normal"
                 />
               </div>
-            </article>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </Container>
     </section>
   );
@@ -184,26 +219,32 @@ function ServicesTabs() {
           muted="to switch-on."
         />
         <div className="mt-10 flex flex-wrap items-stretch gap-10">
-          <div
+          <Reveal
             className="relative min-h-[280px] flex-[1_1_100%] overflow-hidden rounded-[22px] bg-sky md:min-h-[420px] md:flex-[1_1_440px]"
             aria-live="polite"
           >
-            {s.image ? (
-              <CaptionedPhoto
+            <AnimatePresence initial={false}>
+              <motion.div
                 key={s.slug}
-                src={s.image}
-                alt={s.alt}
-                caption={s.name}
-              />
-            ) : (
-              <Blueprint />
-            )}
-          </div>
-          <div className="flex min-w-0 flex-[1_1_400px] flex-col">
+                className="absolute inset-0"
+                initial={{ opacity: 0, scale: 1.06 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.6, ease }}
+              >
+                {s.image ? (
+                  <CaptionedPhoto src={s.image} alt={s.alt} caption={s.name} />
+                ) : (
+                  <Blueprint />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </Reveal>
+          <Stagger gap={0.06} className="flex min-w-0 flex-[1_1_400px] flex-col">
             {services.map((x, i) => {
               const active = x === s;
               return (
-                <div key={x.slug} className="border-b border-line">
+                <StaggerItem key={x.slug} className="border-b border-line">
                   <button
                     type="button"
                     aria-expanded={active}
@@ -220,8 +261,17 @@ function ServicesTabs() {
                       <ArrowRightIcon className="size-5" />
                     )}
                   </button>
+                  <AnimatePresence initial={false}>
                   {active && (
-                    <p className="mb-5 animate-fade-in text-[15px] leading-relaxed text-ink-2">
+                    <motion.div
+                      key="body"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.45, ease }}
+                      className="overflow-hidden"
+                    >
+                    <p className="mb-5 text-[15px] leading-relaxed text-ink-2">
                       {x.body}
                       <br />
                       <Link
@@ -231,11 +281,13 @@ function ServicesTabs() {
                         Request a quote for this →
                       </Link>
                     </p>
+                    </motion.div>
                   )}
-                </div>
+                  </AnimatePresence>
+                </StaggerItem>
               );
             })}
-          </div>
+          </Stagger>
         </div>
         <p className="mt-7 text-right text-[15px] font-semibold">
           <Link to="/services" className="text-sky-deep">
@@ -258,9 +310,10 @@ function Testimonials() {
           lead="Trusted by clients"
           muted={`across ${site.serviceArea}.`}
         />
-        <div className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[18px]">
+        <Stagger className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[18px]">
           {site.testimonials.map((t) => (
-            <figure
+            <StaggerItem
+              as="figure"
               key={t.name + t.quote}
               className="flex min-h-[220px] flex-col gap-7 rounded-[22px] bg-tile p-[26px]"
             >
@@ -280,9 +333,9 @@ function Testimonials() {
                   )}
                 </span>
               </figcaption>
-            </figure>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </Container>
     </section>
   );

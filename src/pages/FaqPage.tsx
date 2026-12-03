@@ -12,6 +12,7 @@ import {
   PageHero,
   SplitHead,
 } from "@/components/sections/shared";
+import { Stagger, StaggerItem } from "@/components/motion";
 
 export default function FaqPage() {
   const faqs = useFaqs();
@@ -36,6 +37,7 @@ export default function FaqPage() {
             muted="questions"
             note="Quick answers about our services, installations and switching to solar."
           />
+          <Stagger gap={0.07}>
           <Accordion
             type="single"
             collapsible
@@ -43,8 +45,8 @@ export default function FaqPage() {
             className="mt-10 ml-auto max-w-[820px]"
           >
             {faqs.map((f, i) => (
+              <StaggerItem key={f.id}>
               <AccordionItem
-                key={f.id}
                 value={`faq-${i}`}
                 className="border-line"
               >
@@ -55,8 +57,10 @@ export default function FaqPage() {
                   {f.answer}
                 </AccordionContent>
               </AccordionItem>
+              </StaggerItem>
             ))}
           </Accordion>
+          </Stagger>
         </Container>
       </section>
       <CtaBand />

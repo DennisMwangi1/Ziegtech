@@ -7,6 +7,7 @@ import {
   PageHero,
   SectionHead,
 } from "@/components/sections/shared";
+import { Stagger, StaggerItem } from "@/components/motion";
 
 const STATIC_QUERY = "(max-width: 767px), (prefers-reduced-motion: reduce)";
 
@@ -188,9 +189,10 @@ export default function ProjectsPage() {
             lead="Every job,"
             muted="built right and documented."
           />
-          <div className="mt-10 grid grid-cols-1 gap-[18px] md:grid-cols-[repeat(auto-fit,minmax(320px,1fr))]">
+          <Stagger gap={0.1} className="mt-10 grid grid-cols-1 gap-[18px] md:grid-cols-[repeat(auto-fit,minmax(320px,1fr))]">
             {projects.map((p) => (
-              <figure
+              <StaggerItem
+                as="figure"
                 key={p.id}
                 className="group relative isolate m-0 aspect-[4/3] overflow-hidden rounded-[22px] bg-sky text-white"
               >
@@ -210,9 +212,9 @@ export default function ProjectsPage() {
                     <span className="text-[13px] text-sky-pale">{p.meta}</span>
                   )}
                 </figcaption>
-              </figure>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </Container>
       </section>
       <CtaBand />

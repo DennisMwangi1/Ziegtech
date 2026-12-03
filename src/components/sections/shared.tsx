@@ -6,6 +6,9 @@ import { Img, T } from '@/components/editable'
 import { Button } from '@/components/ui/button'
 import { WhatsAppIcon } from '@/components/icons'
 import { site, whatsappUrl } from '@/config/site'
+import { motion } from 'motion/react'
+import { Reveal, Stagger, StaggerItem } from '@/components/motion'
+import { ease } from '@/lib/motion'
 
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn('mx-auto max-w-[1200px] px-4 md:px-8', className)}>{children}</div>
@@ -57,10 +60,14 @@ export function Heading({
 export function SectionHead({ section, eyebrow, lead, muted, light, shared }: { section: string; eyebrow: string; lead: string; muted?: string; light?: boolean; shared?: boolean }) {
   return (
     <>
-      <Eyebrow light={light} section={section} shared={shared}>
-        {eyebrow}
-      </Eyebrow>
-      <Heading light={light} section={section} shared={shared} lead={lead} muted={muted} />
+      <Reveal y={16}>
+        <Eyebrow light={light} section={section} shared={shared}>
+          {eyebrow}
+        </Eyebrow>
+      </Reveal>
+      <Reveal delay={0.08}>
+        <Heading light={light} section={section} shared={shared} lead={lead} muted={muted} />
+      </Reveal>
     </>
   )
 }
@@ -71,24 +78,48 @@ export function SplitHead({ section, eyebrow, lead, muted, note }: { section: st
       <div>
         <SectionHead section={section} eyebrow={eyebrow} lead={lead} muted={muted} />
       </div>
-      <T as="p" section={section} field="note" fallback={note} className="m-0 max-w-[320px] text-sm leading-relaxed text-ink-2" />
+      <Reveal delay={0.16} className="max-w-[320px]">
+        <T as="p" section={section} field="note" fallback={note} className="m-0 text-sm leading-relaxed text-ink-2" />
+      </Reveal>
     </div>
   )
 }
+
+const heroLine = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease } } }
 
 /** Hero for inner pages: photo, page title, short intro. Editable in Andishi (section "hero"). */
 export function PageHero({ photo, eyebrow, title, lead }: { photo: string; eyebrow: string; title: string; lead: string }) {
   return (
     <section className="relative isolate flex min-h-[380px] flex-col overflow-hidden rounded-[22px] bg-sky pt-[76px] text-white md:min-h-[440px] md:rounded-[28px] md:pt-[90px]">
-      <Img section="hero" field="photo" fallbackSrc={img(photo)} fallbackAlt="" sizes="100vw" priority className="absolute inset-0 -z-20 size-full object-cover" />
+      <motion.div
+        className="absolute inset-0 -z-20"
+        initial={{ scale: 1.12 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 1.8, ease }}
+      >
+        <Img section="hero" field="photo" fallbackSrc={img(photo)} fallbackAlt="" sizes="100vw" priority className="size-full object-cover" />
+      </motion.div>
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(42,143,208,.78)_0%,rgba(42,143,208,.45)_45%,rgba(14,30,43,.35)_100%)]" />
-      <div className="mt-auto max-w-[820px] px-4 pt-6 pb-7 md:px-8 md:pt-10 md:pb-11">
-        <Eyebrow light section="hero">
-          {eyebrow}
-        </Eyebrow>
-        <T as="h1" section="hero" field="title" fallback={title} className="mt-[18px] block font-heading text-[clamp(52px,8.5vw,124px)] leading-[.9] font-semibold tracking-[-0.06em]" />
-        <T as="p" section="hero" field="lead" fallback={lead} className="mt-[18px] max-w-[540px] text-base leading-relaxed text-sky-pale" />
-      </div>
+      <motion.div
+        className="mt-auto max-w-[820px] px-4 pt-6 pb-7 md:px-8 md:pt-10 md:pb-11"
+        initial="hidden"
+        animate="show"
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }}
+      >
+        <motion.div variants={heroLine}>
+          <Eyebrow light section="hero">
+            {eyebrow}
+          </Eyebrow>
+        </motion.div>
+        <div className="overflow-hidden pb-[0.08em]">
+          <motion.div variants={{ hidden: { y: '105%' }, show: { y: 0, transition: { duration: 1, ease } } }}>
+            <T as="h1" section="hero" field="title" fallback={title} className="mt-[18px] block font-heading text-[clamp(52px,8.5vw,124px)] leading-[.9] font-semibold tracking-[-0.06em]" />
+          </motion.div>
+        </div>
+        <motion.div variants={heroLine}>
+          <T as="p" section="hero" field="lead" fallback={lead} className="mt-[18px] max-w-[540px] text-base leading-relaxed text-sky-pale" />
+        </motion.div>
+      </motion.div>
     </section>
   )
 }
@@ -96,9 +127,16 @@ export function PageHero({ photo, eyebrow, title, lead }: { photo: string; eyebr
 /** Blue rounded band used for the catalogue and quote sections */
 export function Band({ id, className, children }: { id?: string; className?: string; children: ReactNode }) {
   return (
-    <section id={id} className={cn('mt-20 rounded-[22px] bg-sky py-16 text-white md:mt-[120px] md:rounded-[28px] md:py-24', className)}>
+    <motion.section
+      id={id}
+      initial={{ opacity: 0, scale: 0.96 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+      transition={{ duration: 0.9, ease }}
+      className={cn('mt-20 rounded-[22px] bg-sky py-16 text-white md:mt-[120px] md:rounded-[28px] md:py-24', className)}
+    >
       {children}
-    </section>
+    </motion.section>
   )
 }
 
@@ -106,13 +144,15 @@ export function CtaBand() {
   return (
     <Band className="py-14 md:py-[72px]">
       <Container className="flex flex-wrap items-end justify-between gap-8">
-        <h2 className="max-w-[720px] font-heading text-[clamp(32px,3.8vw,50px)] leading-[1.08] font-medium">
+        <Reveal as="div" delay={0.15} className="max-w-[720px]">
+        <h2 className="font-heading text-[clamp(32px,3.8vw,50px)] leading-[1.08] font-medium">
           <T shared section="cta" field="title" fallback="Ready when you are." />{' '}
           <span className="text-sky-soft">
             <T shared section="cta" field="title_muted" fallback="Tell us about your site and get a quote made for it." />
           </span>
         </h2>
-        <div className="flex flex-wrap gap-2">
+        </Reveal>
+        <Reveal delay={0.3} className="flex flex-wrap gap-2">
           <Button asChild variant="white" size="pill">
             <Link to="/quote">Request a quote ↗</Link>
           </Button>
@@ -121,7 +161,7 @@ export function CtaBand() {
               <WhatsAppIcon /> WhatsApp us
             </a>
           </Button>
-        </div>
+        </Reveal>
       </Container>
     </Band>
   )
@@ -129,14 +169,14 @@ export function CtaBand() {
 
 export function AreaChips() {
   return (
-    <ul className="mt-7 flex flex-wrap gap-2">
+    <Stagger as="ul" gap={0.06} className="mt-7 flex flex-wrap gap-2">
       {site.serviceAreas.map((a) => (
-        <li key={a} className={cn('rounded-full px-4 py-2 text-sm font-medium', a === site.hq ? 'bg-ink text-white' : 'bg-tile')}>
+        <StaggerItem as="li" key={a} className={cn('rounded-full px-4 py-2 text-sm font-medium', a === site.hq ? 'bg-ink text-white' : 'bg-tile')}>
           {a}
           {a === site.hq && ' · HQ'}
-        </li>
+        </StaggerItem>
       ))}
-    </ul>
+    </Stagger>
   )
 }
 
@@ -177,16 +217,16 @@ export function AreasSection() {
  */
 export function Ticks({ items, section, field = 'point', className }: { items: string[]; section?: string; field?: string; className?: string }) {
   return (
-    <ul className={cn('mt-[18px] flex flex-col gap-2.5 text-sm', className)}>
+    <Stagger as="ul" gap={0.05} className={cn('mt-[18px] flex flex-col gap-2.5 text-sm', className)}>
       {items.map((t, i) => (
-        <li key={t} className="flex items-center gap-2.5">
+        <StaggerItem as="li" key={t} className="flex items-center gap-2.5">
           <span aria-hidden="true" className="inline-flex size-[18px] flex-none items-center justify-center rounded-full bg-ink text-[11px] text-white">
             ✓
           </span>
           {section ? <T shared section={section} field={`${field}_${i + 1}`} fallback={t} /> : t}
-        </li>
+        </StaggerItem>
       ))}
-    </ul>
+    </Stagger>
   )
 }
 

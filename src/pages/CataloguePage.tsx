@@ -13,6 +13,7 @@ import {
   SectionHead,
   Ticks,
 } from "@/components/sections/shared";
+import { Stagger, StaggerItem } from "@/components/motion";
 
 export default function CataloguePage() {
   const { basket, toggle } = useBasket();
@@ -39,11 +40,13 @@ export default function CataloguePage() {
             lead="Pick a package,"
             muted="we'll tailor it to your site."
           />
-          <div className="mt-[52px] grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-center gap-[18px] text-left">
+          <Stagger gap={0.12} className="mt-[52px] grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-center gap-[18px] text-left">
             {packages.map((p) => {
               const added = basket.includes(p.name);
               return (
-                <article
+                <StaggerItem
+                  as="article"
+                  whileHover={{ y: -6 }}
                   key={p.id}
                   className={cn(
                     "flex flex-col rounded-3xl bg-white p-[26px] text-ink",
@@ -91,10 +94,10 @@ export default function CataloguePage() {
                   >
                     {added ? "Added to quote ✓" : "Add to quote"}
                   </Button>
-                </article>
+                </StaggerItem>
               );
             })}
-          </div>
+          </Stagger>
           <p className="mt-9 text-[15px] text-sky-pale">
             Every package is priced for your site after we understand your
             needs. Need something not listed?{" "}

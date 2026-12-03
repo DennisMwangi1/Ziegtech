@@ -12,6 +12,7 @@ import {
   PageHero,
   Ticks,
 } from "@/components/sections/shared";
+import { Reveal } from "@/components/motion";
 
 export default function ServicesPage() {
   const services = useServices();
@@ -30,7 +31,9 @@ export default function ServicesPage() {
 
       <Container className="flex flex-col gap-16 pt-16 md:gap-24 md:pt-24">
         {services.map((s, i) => (
-          <article
+          <Reveal
+            as="article"
+            y={48}
             key={s.slug}
             id={s.slug}
             className={cn(
@@ -82,7 +85,7 @@ export default function ServicesPage() {
                 </Button>
               </div>
             </div>
-          </article>
+          </Reveal>
         ))}
       </Container>
 

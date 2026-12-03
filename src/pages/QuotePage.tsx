@@ -27,6 +27,7 @@ import {
   SplitHead,
 } from "@/components/sections/shared";
 import { T } from "@/components/editable";
+import { Stagger, StaggerItem } from "@/components/motion";
 
 type Status =
   | { kind: "idle" }
@@ -81,9 +82,10 @@ function Steps() {
           muted="for your site."
           note="No two sites are the same, so we don't publish fixed prices. Here is what happens after you ask."
         />
-        <ol className="mt-10 grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger as="ol" gap={0.12} className="mt-10 grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
           {quoteSteps.map((s, i) => (
-            <li
+            <StaggerItem
+              as="li"
               key={s.title}
               className="flex flex-col gap-2.5 rounded-[22px] bg-tile p-[26px] sm:min-h-[220px]"
             >
@@ -106,9 +108,9 @@ function Steps() {
                 fallback={s.body}
                 className="text-sm leading-relaxed text-ink-2"
               />
-            </li>
+            </StaggerItem>
           ))}
-        </ol>
+        </Stagger>
       </Container>
     </section>
   );

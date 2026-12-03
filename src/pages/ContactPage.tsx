@@ -13,6 +13,9 @@ import {
   SectionHead,
 } from "@/components/sections/shared";
 import { T } from "@/components/editable";
+import { motion } from "motion/react";
+import { Stagger } from "@/components/motion";
+import { itemVariants } from "@/lib/motion";
 
 function ContactCard({
   id,
@@ -34,11 +37,13 @@ function ContactCard({
   primary?: boolean;
 }) {
   return (
-    <a
+    <motion.a
+      variants={itemVariants}
+      whileHover={{ y: -4 }}
       href={href}
       {...(external ? { target: "_blank", rel: "noopener" } : {})}
       className={cn(
-        "flex flex-col gap-2 rounded-[22px] p-[26px] transition-[transform,box-shadow] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_rgba(14,30,43,.12)] md:min-h-[230px]",
+        "flex flex-col gap-2 rounded-[22px] p-[26px] transition-shadow hover:shadow-[0_16px_40px_rgba(14,30,43,.12)] md:min-h-[230px]",
         primary ? "bg-wa text-white" : "bg-tile text-ink",
       )}
     >
@@ -71,7 +76,7 @@ function ContactCard({
           primary ? "text-white/85" : "text-ink-2",
         )}
       />
-    </a>
+    </motion.a>
   );
 }
 
@@ -90,7 +95,7 @@ export default function ContactPage() {
       />
 
       <section className="pt-16 md:pt-24">
-        <Container className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-[18px]">
+        <Stagger gap={0.1} className="mx-auto grid max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-[18px] px-4 md:px-8">
           {site.whatsapp && (
             <ContactCard
               id="whatsapp"
@@ -136,7 +141,7 @@ export default function ContactPage() {
               note="Open in Google Maps →"
             />
           )}
-        </Container>
+        </Stagger>
       </section>
 
       <section className="pt-20 md:pt-[120px]">
